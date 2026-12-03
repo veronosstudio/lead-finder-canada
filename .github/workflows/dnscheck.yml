@@ -1,0 +1,16 @@
+name: DNS check (read-only)
+on: workflow_dispatch
+jobs:
+  d:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for d in tryveronos.com useveronos.com getveronos.com tryveronosstudio.com veronosstudios.com; do
+            echo "== $d"
+            echo "MX: $(dig +short MX $d | tr '\n' ' ')"
+            echo "SPF: $(dig +short TXT $d | grep -i spf)"
+            echo "DMARC: $(dig +short TXT _dmarc.$d)"
+            echo "DKIM google: $(dig +short TXT google._domainkey.$d | cut -c1-50)"
+            echo "DKIM ms: $(dig +short CNAME selector1._domainkey.$d)"
+            echo "A: $(dig +short A $d | tr '\n' ' ')"
+          done
